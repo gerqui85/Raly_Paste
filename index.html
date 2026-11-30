@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>RALI PASTELERIA - Calculadora</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 20px 50px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(108, 99, 255, 0.1) 0%, transparent 50%);
+            z-index: 0; animation: rotateGlow 25s linear infinite; pointer-events: none;
+        }
+        @keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .container {
+            position: relative; z-index: 1; width: 100%; max-width: 480px; margin-top: 20px;
+            background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border-radius: 28px; padding: 28px 22px 32px; border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 120px rgba(108, 99, 255, 0.08);
+        }
+
+        .logo-area { text-align: center; margin-bottom: 4px; }
+        .logo-icon {
+            font-size: 2.8rem; display: block; margin-bottom: 2px;
+            filter: drop-shadow(0 0 15px rgba(255, 170, 50, 0.4));
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .title {
+            font-size: 1rem; font-weight: 800;
+            background: linear-gradient(135deg, #FFD700, #FFA500, #FF6B6B);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: 3px; text-transform: uppercase;
+        }
+        .subtitle {
+            text-align: center; font-size: 0.7rem; color: rgba(255, 255, 255, 0.35);
+            margin-bottom: 18px; letter-spacing: 1.5px; text-transform: uppercase;
+        }
+
+        .divider {
+            height: 2px; border: none; margin-bottom: 20px;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 107, 0.4), rgba(108, 99, 255, 0.4), transparent);
+            border-radius: 2px;
+        }
+
+        .tabs {
+            display: flex; background: rgba(255, 255, 255, 0.06); border-radius: 16px;
+            padding: 4px; margin-bottom: 20px; gap: 4px; border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tab-btn {
+            flex: 1; padding: 12px 6px; border: none; border-radius: 12px; background: transparent;
+            color: rgba(255, 255, 255, 0.4); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); letter-spacing: 0.5px;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #6C63FF, #FF6B9D); color: #fff;
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35); text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600;
+            margin-bottom: 7px; color: rgba(255, 255, 255, 0.65); letter-spacing: 0.5px;
+        }
+        .form-group input {
+            width: 100%; padding: 14px 16px; border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px; background: rgba(255, 255, 255, 0.05); color: #fff;
+            font-size: 1.1rem; font-weight: 600; outline: none; transition: all 0.3s ease;
+        }
+        .form-group input::placeholder { color: rgba(255, 255, 255, 0.2); font-weight: 400; }
+        .form-group input:focus, .form-group select:focus {
+            border-color: rgba(108, 99, 255, 0.6); background: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 0 0 4px rgba(108, 99, 255, 0.12);
+        }
+
+        .input-select-group {
+            display: flex;
+            gap: 8px;
+        }
+        .input-select-group input {
+            flex: 1;
+        }
+        .unit-select {
+            padding: 14px 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            background: rgba(36, 36, 62, 0.9);
+            color: #FFD700;
+            font-size: 1rem;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 82px;
+        }
+        .unit-select option {
+            background: #24243e;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .costo-gramo-box, .costo-uni-box {
+            display: none; text-align: center; padding: 12px; margin-bottom: 18px;
+            background: rgba(255, 215, 0, 0.08); border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: 12px; color: #FFD700; font-weight: 700; font-size: 0.85rem;
+        }
+        .costo-gramo-box span, .costo-uni-box span { font-size: 1.1rem; text-shadow: 0 0 10px rgba(255,215,0,0.3); }
+
+        /* ================= BOTÓN 3D ORO METALIZADO ================= */
+        .btn-calcular {
+            width: 100%; padding: 16px 20px; border: none; border-radius: 16px;
+            background: linear-gradient(135deg, #fceabb 0%, #f8b500 25%, #d49a00 50%, #aa7c00 75%, #f8b500 100%);
+            background-size: 200% 200%; color: #2a1a05; font-size: 0.95rem;
+            font-weight: 900; text-transform: uppercase; letter-spacing: 2px;
+            cursor: pointer; position: relative; transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 7px 0 #7a5c12, 0 12px 25px rgba(0, 0, 0, 0.5),
+                        inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+            animation: goldShimmer 4s ease infinite; -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes goldShimmer {
+            0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; }
+        }
+        .btn-calcular:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 10px 0 #7a5c12, 0 18px 30px rgba(0,0,0,0.6),
+                        inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(0,0,0,0.15);
+        }
+        .btn-calcular:active {
+            transform: translateY(5px) scale(0.99);
+            box-shadow: 0 2px 0 #7a5c12, 0 5px 15px rgba(0,0,0,0.5), inset 0 3px 8px rgba(0,0,0,0.3);
+            animation: none;
+        }
+
+        /* Sección Compartida */
+        .seccion-receta {
+            margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .receta-title {
+            text-align: center; font-size: 0.8rem; color: #FFD700; letter-spacing: 2px;
+            text-transform: uppercase; margin-bottom: 15px; font-weight: 700;
+        }
+
+        .insumo-card {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px; padding: 14px; margin-bottom: 10px;
+            animation: fadeSlideIn 0.4s ease; transition: background 0.3s;
+        }
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); }
+        }
+        .insumo-card:hover { background: rgba(255, 255, 255, 0.08); }
+
+        .btn-eliminar {
+            background: rgba(255, 71, 87, 0.2); border: none; color: #ff6b81;
+            width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+            font-weight: bold; font-size: 1rem; line-height: 1; transition: all 0.2s;
+        }
+        .btn-eliminar:hover { background: rgba(255, 71, 87, 0.4); color: #fff; }
+
+        .totales-box {
+            margin-top: 18px; padding: 18px; border-radius: 18px;
+            background: linear-gradient(135deg, rgba(0,230,118,0.08), rgba(0,200,83,0.04));
+            border: 1px solid rgba(0,230,118,0.2); display: none; animation: fadeSlideIn 0.5s ease;
+        }
+        .totales-box.visible { display: block; }
+
+        .total-row {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .total-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        
+        .label { font-size: 0.75rem; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 0.5px; }
+        .valor { font-weight: 800; font-size: 1.1rem; }
+        .valor.dorado { color: #FFD700; }
+        .valor.verde { color: #00E676; text-shadow: 0 0 15px rgba(0,230,118,0.3); }
+
+        /* Estilos para el desglose solicitado */
+        .desglose-box {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .desglose-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        .desglose-item:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .desglose-monto {
+            font-weight: 700;
+            color: #fff;
+        }
+        .precio-publico-card {
+            margin-top: 14px;
+            background: rgba(0, 230, 118, 0.12);
+            padding: 14px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-reset {
+            width: 100%; margin-top: 18px; padding: 12px; background: transparent;
+            border: 2px solid rgba(255, 215, 0, 0.3); color: rgba(255, 215, 0, 0.7);
+            font-size: 0.8rem; font-weight: 700; border-radius: 14px; cursor: pointer;
+            transition: all 0.3s; letter-spacing: 1px; text-transform: uppercase;
+        }
+        .btn-reset:hover {
+            border-color: rgba(255, 215, 0, 0.6); color: #FFD700;
+            background: rgba(255, 215, 0, 0.05);
+        }
+        .btn-reset:active { transform: scale(0.98); }
+
+        .footer {
+            position: relative; z-index: 1; margin-top: auto; padding: 20px 0 8px;
+            text-align: center; font-size: 0.9rem; font-weight: 800; letter-spacing: 4px;
+            background: linear-gradient(135deg, #6C63FF, #FF6B9D);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; text-transform: uppercase;
+            text-shadow: 0 0 25px rgba(108, 99, 255, 0.4); user-select: none;
+        }
+
+        @media (max-width: 360px) {
+            .container { padding: 22px 16px 26px; }
+            .title { font-size: 0.9rem; }
+        }
+        @media (min-width: 768px) {
+            .container { padding: 32px 28px 36px; }
+            .title { font-size: 1.2rem; }
+        }
+        @supports (-webkit-touch-callout: none) {
+            .form-group input, .unit-select { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-area">
+            <span class="logo-icon">🧁</span>
+            <div class="title">RALI PASTELERIA</div>
+        </div>
+        <div class="subtitle">Calculadora de Costos & Recetas</div>
+        <hr class="divider">
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="cambiarModo('unidad')">Por Unidad</button>
+            <button class="tab-btn" onclick="cambiarModo('gramo')">⚖️ Por Gramo</button>
+        </div>
+
+        <!-- FORMULARIO POR UNIDAD -->
+        <div id="formUnidad">
+            <div class="form-group">
+                <label><span>📝</span> Nombre del insumo</label>
+                <input type="text" id="uniNombre" placeholder="Ej: Huevos, Bandejas...">
+            </div>
+            <div class="form-group">
+                <label><span>📦</span> Cantidad comprada (unidades)</label>
+                <input type="number" id="uniCompradas" placeholder="Ej: 30" inputmode="decimal">
+            </div>
+            <div class="form-group">
+                <label><span>💲</span> Precio total pagado ($)</label>
+                <input type="number" id="uniPrecio" placeholder="Ej: 6000" step="any" inputmode="decimal">
+            </div>
+            <div class="form-group">
+                <label><span>🧁</span> Cantidad utilizada en la receta</label>
+                <input type="number" id="uniUtilizadas" placeholder="Ej: 12" inputmode="decimal">
+            </div>
+            <div class="costo-uni-box" id="costoUniBox">
+                Costo/unidad: <span id="uniCostoDisplay">$0.00</span> | Usado: <span id="uniCostoUsado">$0.00</span>
+            </div>
+            <button class="btn-calcular" onclick="agregarDesdeUnidad()">➕ Agregar a Receta</button>
+        </div>
+
+        <!-- FORMULARIO POR GRAMO -->
+        <div id="formGramo" style="display:none;">
+            <div class="form-group">
+                <label><span>⚖️</span> Kilos o Litros comprados</label>
+                <div class="input-select-group">
+                    <input type="number" id="gramKilos" placeholder="Ej: 1 o 0.250" step="0.001" inputmode="decimal">
+                    <select id="unidadMedidaCompra" class="unit-select" onchange="cambiarUnidadMedida()">
+                        <option value="KG">KG</option>
+                        <option value="ML">ML (Litros)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label><span>💲</span> Precio total pagado ($)</label>
+                <input type="number" id="gramPrecio" placeholder="Ej: 25000" step="any" inputmode="decimal">
+            </div>
+            <div class="costo-gramo-box" id="costoGramoBox">
+                Costo calculado: <span id="valorCostoGramo">$0.0000</span> / <span id="unidadBaseTexto" style="font-size:0.85rem;">gramo</span>
+            </div>
+            <div class="form-group">
+                <label><span>📝</span> Nombre del insumo</label>
+                <input type="text" id="gramNombre" placeholder="Ej: Harina 0000, Leche, Aceite...">
+            </div>
+            <div class="form-group">
+                <label id="labelCantidadUsada"><span>🍰</span> Gramos utilizados en la receta</label>
+                <input type="number" id="gramUsados" placeholder="Ej: 250" step="any" inputmode="decimal">
+            </div>
+            <button class="btn-calcular" onclick="agregarDesdeGramo()">➕ Agregar a Receta</button>
+        </div>
+
+        <!-- SECCIÓN COMPARTIDA: LISTADO + TOTALES + PRODUCCIÓN + GANANCIA -->
+        <div class="seccion-receta">
+            <div class="receta-title">📋 Listado de Insumos</div>
+            <div id="listaInsumos"></div>
+            
+            <div class="totales-box" id="totalesBox">
+                <div class="total-row">
+                    <span class="label">Costo Total Elaboración</span>
+                    <span class="valor dorado" id="totalCostoDisplay">$0.00</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:0.72rem; color:rgba(255,255,255,0.65);">⚙️ Costo Producción (%)</label>
+                        <input type="number" id="porcentajeProduccion" placeholder="Ej: 20" step="any" inputmode="decimal" oninput="actualizarPreciosFinales()">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:0.72rem; color:rgba(255,255,255,0.65);">📈 Ganancia (%)</label>
+                        <input type="number" id="porcentajeGanancia" placeholder="Ej: 30" step="any" inputmode="decimal" oninput="actualizarPreciosFinales()">
+                    </div>
+                </div>
+
+                <!-- DESGLOSE SOLICITADO -->
+                <div class="desglose-box">
+                    <div class="desglose-item">
+                        <span id="labelPctElaboracion">100% costo total de elaboración:</span>
+                        <span class="desglose-monto" id="montoElaboracion">$0.00</span>
+                    </div>
+                    <div class="desglose-item">
+                        <span id="labelPctProduccion">0% Costo de Producción:</span>
+                        <span class="desglose-monto" id="montoProduccion">$0.00</span>
+                    </div>
+                    <div class="desglose-item">
+                        <span id="labelPctGanancia">0% Ganancia:</span>
+                        <span class="desglose-monto" id="montoGanancia">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="precio-publico-card">
+                    <span class="label" style="color:#fff; font-weight:700; font-size:0.85rem;">Precio al público:</span>
+                    <span class="valor verde" style="font-size:1.35rem;" id="precioPublicoFinal">$0.00</span>
+                </div>
+
+                <button class="btn-reset" onclick="limpiarReceta()">🗑️ Limpiar Lista</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">Emanuel</div>
+
+    <script>
+        let modoActual = 'unidad';
+        let insumos = [];
+        let costoRecetaTotal = 0;
+        let costoPorGramoActual = 0;
+
+        function cambiarModo(modo) {
+            modoActual = modo;
+            document.getElementById('formUnidad').style.display = modo === 'unidad' ? 'block' : 'none';
+            document.getElementById('formGramo').style.display = modo === 'gramo' ? 'block' : 'none';
+            const btns = document.querySelectorAll('.tab-btn');
+            btns[0].classList.toggle('active', modo === 'unidad');
+            btns[1].classList.toggle('active', modo === 'gramo');
+        }
+
+        // Cambiar etiquetas dinámicamente entre KG (gramos) y ML (mililitros)
+        function cambiarUnidadMedida() {
+            const unidad = document.getElementById('unidadMedidaCompra').value;
+            const labelUsada = document.getElementById('labelCantidadUsada');
+            const unidadBaseTexto = document.getElementById('unidadBaseTexto');
+
+            if (unidad === 'ML') {
+                labelUsada.innerHTML = '<span>💧</span> Mililitros utilizados en la receta';
+                unidadBaseTexto.textContent = 'ml';
+            } else {
+                labelUsada.innerHTML = '<span>🍰</span> Gramos utilizados en la receta';
+                unidadBaseTexto.textContent = 'gramo';
+            }
+            actualizarCostoPorGramo();
+        }
+
+        // Actualizar costo por gramo o mililitro en tiempo real
+        function actualizarCostoPorGramo() {
+            const cantidad = parseFloat(document.getElementById('gramKilos').value);
+            const precio = parseFloat(document.getElementById('gramPrecio').value);
+            const box = document.getElementById('costoGramoBox');
+            const val = document.getElementById('valorCostoGramo');
+
+            if (cantidad > 0 && precio > 0) {
+                // Tanto KG como Litros (ML) se multiplican por 1000 (ej: 1 = 1000ml, 0.250 = 250ml)
+                const totalUnidadesBase = cantidad * 1000;
+                costoPorGramoActual = precio / totalUnidadesBase;
+                val.textContent = `$${costoPorGramoActual.toFixed(4)}`;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+                costoPorGramoActual = 0;
+            }
+        }
+        document.getElementById('gramKilos').addEventListener('input', actualizarCostoPorGramo);
+        document.getElementById('gramPrecio').addEventListener('input', actualizarCostoPorGramo);
+
+        // Agregar desde pestaña Unidad
+        function agregarDesdeUnidad() {
+            const nombre = document.getElementById('uniNombre').value.trim();
+            const compradas = parseFloat(document.getElementById('uniCompradas').value);
+            const precioTotal = parseFloat(document.getElementById('uniPrecio').value);
+            const utilizadas = parseFloat(document.getElementById('uniUtilizadas').value);
+
+            if (!nombre || isNaN(compradas) || isNaN(precioTotal) || isNaN(utilizadas) || compradas <= 0 || precioTotal <= 0 || utilizadas <= 0) {
+                alert("⚠️ Completa todos los campos con valores válidos mayores a 0.");
+                return;
+            }
+
+            const costoUnitario = precioTotal / compradas;
+            const costoEnReceta = costoUnitario * utilizadas;
+
+            document.getElementById('uniCostoDisplay').textContent = `$${costoUnitario.toFixed(2)}`;
+            document.getElementById('uniCostoUsado').textContent = `$${costoEnReceta.toFixed(2)}`;
+            document.getElementById('costoUniBox').style.display = 'block';
+
+            insumos.push({ nombre, unidadesUtilizadas: utilizadas, costo: costoEnReceta });
+            costoRecetaTotal += costoEnReceta;
+            renderLista();
+
+            document.getElementById('uniNombre').value = '';
+            document.getElementById('uniCompradas').value = '';
+            document.getElementById('uniPrecio').value = '';
+            document.getElementById('uniUtilizadas').value = '';
+            document.getElementById('uniNombre').focus();
+        }
+
+        // Agregar desde pestaña Gramo / Mililitro
+        function agregarDesdeGramo() {
+            const unidad = document.getElementById('unidadMedidaCompra').value;
+            const sufijo = unidad === 'ML' ? 'ml' : 'g';
+
+            if (costoPorGramoActual <= 0) {
+                alert("⚠️ Calcula primero el costo ingresando la cantidad comprada y el precio.");
+                return;
+            }
+            const nombre = document.getElementById('gramNombre').value.trim();
+            const gramosUsados = parseFloat(document.getElementById('gramUsados').value);
+
+            if (!nombre || isNaN(gramosUsados) || gramosUsados <= 0) {
+                alert(`⚠️ Completa el nombre y los ${unidad === 'ML' ? 'mililitros' : 'gramos'} utilizados.`);
+                return;
+            }
+
+            const costoInsumo = costoPorGramoActual * gramosUsados;
+            insumos.push({ nombre, gramosUsados, sufijo, costo: costoInsumo });
+            costoRecetaTotal += costoInsumo;
+            renderLista();
+
+            document.getElementById('gramNombre').value = '';
+            document.getElementById('gramUsados').value = '';
+            document.getElementById('gramNombre').focus();
+        }
+
+        // Renderizar lista y totales
+        function renderLista() {
+            const container = document.getElementById('listaInsumos');
+            const totalesBox = document.getElementById('totalesBox');
+            container.innerHTML = '';
+
+            if (insumos.length === 0) {
+                totalesBox.classList.remove('visible');
+                return;
+            }
+
+            insumos.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'insumo-card';
+                const unidadEtiqueta = item.sufijo || 'g';
+                const cantidadTexto = item.gramosUsados 
+                    ? `${item.gramosUsados.toLocaleString()} ${unidadEtiqueta} usados` 
+                    : `${item.unidadesUtilizadas} uds usadas`;
+                
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <strong style="color:#FFD700; font-size:1rem;">${item.nombre}</strong>
+                        <button class="btn-eliminar" onclick="eliminarInsumo(${index})">×</button>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:rgba(255,255,255,0.6);">
+                        <span>${cantidadTexto}</span>
+                        <span style="color:#00E676; font-weight:700;">$${item.costo.toFixed(2)}</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            totalesBox.classList.add('visible');
+            actualizarPreciosFinales();
+        }
+
+        function actualizarPreciosFinales() {
+            const pctProduccion = parseFloat(document.getElementById('porcentajeProduccion').value) || 0;
+            const pctGanancia = parseFloat(document.getElementById('porcentajeGanancia').value) || 0;
+
+            // Cálculos sobre el Costo Total de Elaboración
+            const montoElaboracion = costoRecetaTotal;
+            const montoProduccion = costoRecetaTotal * (pctProduccion / 100);
+            const montoGanancia = costoRecetaTotal * (pctGanancia / 100);
+
+            // Sumatoria final para Precio al Público
+            const precioPublico = montoElaboracion + montoProduccion + montoGanancia;
+
+            // Actualizar cabecera total
+            document.getElementById('totalCostoDisplay').textContent = `$${montoElaboracion.toFixed(2)}`;
+
+            // Actualizar etiquetas y montos del desglose
+            document.getElementById('labelPctElaboracion').textContent = `100% costo total de elaboración:`;
+            document.getElementById('montoElaboracion').textContent = `$${montoElaboracion.toFixed(2)}`;
+
+            document.getElementById('labelPctProduccion').textContent = `${pctProduccion}% Costo de Producción:`;
+            document.getElementById('montoProduccion').textContent = `$${montoProduccion.toFixed(2)}`;
+
+            document.getElementById('labelPctGanancia').textContent = `${pctGanancia}% Ganancia:`;
+            document.getElementById('montoGanancia').textContent = `$${montoGanancia.toFixed(2)}`;
+
+            // Actualizar Precio al Público
+            document.getElementById('precioPublicoFinal').textContent = `$${precioPublico.toFixed(2)}`;
+        }
+
+        function eliminarInsumo(index) {
+            costoRecetaTotal -= insumos[index].costo;
+            insumos.splice(index, 1);
+            renderLista();
+        }
+
+        function limpiarReceta() {
+            insumos = [];
+            costoRecetaTotal = 0;
+            document.getElementById('porcentajeProduccion').value = '';
+            document.getElementById('porcentajeGanancia').value = '';
+            renderLista();
+        }
+
+        // Soporte tecla Enter
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                // Evitar que Enter dispare agregar insumo si el usuario está escribiendo en los porcentajes finales
+                if (e.target.id === 'porcentajeProduccion' || e.target.id === 'porcentajeGanancia') return;
+                
+                if (modoActual === 'unidad') agregarDesdeUnidad();
+                else agregarDesdeGramo();
+            }
+        });
+    </script>
+</body>
+</html>
